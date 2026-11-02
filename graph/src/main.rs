@@ -133,6 +133,20 @@ fn main() {
                 }
             }
 
+            ["mst"] => match graph.minimum_spanning_tree() {
+                Ok(tree) => {
+                    let total_weight: f64 = tree.edge_list().iter().filter_map(|e| e.weight).sum();
+                    println!(
+                        "Minimum spanning tree: {} edge(s), total weight {total_weight}",
+                        tree.edge_count()
+                    );
+                    for e in tree.edge_list() {
+                        println!("  {} - {} [weight={}]", e.from, e.to, e.weight.unwrap());
+                    }
+                }
+                Err(e) => eprintln!("Error: {e}"),
+            },
+
             ["save", path] | ["s", path] | ["w", path] => match graph.save_to_file_serialized(path)
             {
                 Ok(()) => println!("Graph saved to '{path}' (reloadable format)."),
@@ -190,6 +204,7 @@ fn print_help() {
     println!("  leaves                   - list leaf vertices (degree 1)");
     println!("  remove-odd-degree        - remove all odd-degree vertices (single pass)");
     println!("  shortest-path <u> <v>    - number of arcs in a shortest path from <u> to <v>");
+    println!("  mst                      - minimum spanning tree (Prim's algorithm)");
     println!("  scc                      - list strongly connected components");
     println!("  print                    - show the adjacency list");
     println!("  edges                    - show the edge list");

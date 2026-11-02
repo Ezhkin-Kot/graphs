@@ -1,3 +1,5 @@
+use std::cmp::Ordering;
+use std::collections::BinaryHeap;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
@@ -31,6 +33,7 @@ pub enum GraphError {
     EdgeAlreadyExists(String, String),
     Io(io::Error),
     Parse(String),
+    InvalidOperation(String),
 }
 
 impl fmt::Display for GraphError {
@@ -44,6 +47,7 @@ impl fmt::Display for GraphError {
             }
             GraphError::Io(e) => write!(f, "input/output error: {e}"),
             GraphError::Parse(msg) => write!(f, "file parse error: {msg}"),
+            GraphError::InvalidOperation(msg) => write!(f, "invalid operation: {msg}"),
         }
     }
 }
@@ -183,6 +187,33 @@ impl Graph {
 impl Default for Graph {
     fn default() -> Self {
         Graph::new(false)
+    }
+}
+
+struct MstEdge<'a> {
+    weight: f64,
+    from: &'a str,
+    to: &'a str,
+    label: Option<String>,
+}
+
+impl PartialEq for MstEdge<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.weight == other.weight
+    }
+}
+
+impl Eq for MstEdge<'_> {}
+
+impl PartialOrd for MstEdge<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for MstEdge<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.weight.total_cmp(&self.weight)
     }
 }
 
@@ -392,6 +423,82 @@ impl Graph {
             components.push(component);
         }
         components
+    }
+
+    /// Returns a minimum spanning tree of the graph, built with Prim's algorithm.
+    pub fn minimum_spanning_tree(&self) -> Result<Self, GraphError> {
+        if self.directed {
+            return Err(GraphError::InvalidOperation(
+                "minimum spanning tree requires an undirected graph".to_string(),
+            ));
+        }
+
+        let vertices = self.vertices();
+        let mut mst = Graph::new(false);
+        for &v in &vertices {
+            mst.add_vertex(v)
+                .expect("vertex names from self.vertices() are unique");
+        }
+
+        let Some(&start) = vertices.first() else {
+            return Ok(mst);
+        };
+
+        let mut visited: HashSet<&str> = HashSet::new();
+        visited.insert(start);
+        let mut heap: BinaryHeap<MstEdge> = BinaryHeap::new();
+        self.push_frontier_edges(start, &visited, &mut heap)?;
+
+        while visited.len() < vertices.len() {
+            let Some(MstEdge {
+                weight,
+                from,
+                to,
+                label,
+            }) = heap.pop()
+            else {
+                return Err(GraphError::InvalidOperation(format!(
+                    "graph is not connected: no edge reaches the rest of the graph from the tree built so far (started at '{start}')"
+                )));
+            };
+            if visited.contains(to) {
+                continue;
+            }
+            visited.insert(to);
+            mst.add_edge(from, to, Some(weight), label)
+                .expect("from/to are distinct vertices and the edge is new");
+            self.push_frontier_edges(to, &visited, &mut heap)?;
+        }
+
+        Ok(mst)
+    }
+
+    fn push_frontier_edges<'a>(
+        &'a self,
+        from: &'a str,
+        visited: &HashSet<&'a str>,
+        heap: &mut BinaryHeap<MstEdge<'a>>,
+    ) -> Result<(), GraphError> {
+        for to in self.neighbors(from)? {
+            if visited.contains(to) {
+                continue;
+            }
+            let data = self
+                .edge_data(from, to)
+                .expect("neighbor comes from an edge that exists");
+            let weight = data.weight.ok_or_else(|| {
+                GraphError::InvalidOperation(format!(
+                    "edge '{from}'-'{to}' has no weight; minimum spanning tree requires weighted edges"
+                ))
+            })?;
+            heap.push(MstEdge {
+                weight,
+                from,
+                to,
+                label: data.label.clone(),
+            });
+        }
+        Ok(())
     }
 
     /// Creates a list of edges from adjacency list.
@@ -855,6 +962,52 @@ mod tests {
         let mut sccs = g.strongly_connected_components();
         sccs.sort_unstable();
         assert_eq!(sccs, vec![vec!["A", "B", "C"], vec!["D"]]);
+    }
+
+    #[test]
+    fn mst_picks_the_two_cheapest_edges_of_a_triangle() {
+        let g = Graph::from_edges(
+            false,
+            &[
+                ("A", "B", Some(1.0), None),
+                ("B", "C", Some(2.0), None),
+                ("A", "C", Some(3.0), None),
+            ],
+        )
+        .unwrap();
+        let mst = g.minimum_spanning_tree().unwrap();
+        assert_eq!(mst.edge_count(), 2);
+        assert!(mst.has_edge("A", "B"));
+        assert!(mst.has_edge("B", "C"));
+        assert!(!mst.has_edge("A", "C"));
+    }
+
+    #[test]
+    fn mst_rejects_directed_graph() {
+        let g = Graph::from_edges(true, &[("A", "B", Some(1.0), None)]).unwrap();
+        assert!(matches!(
+            g.minimum_spanning_tree(),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
+
+    #[test]
+    fn mst_rejects_disconnected_graph() {
+        let mut g = Graph::from_edges(false, &[("A", "B", Some(1.0), None)]).unwrap();
+        g.add_vertex("C").unwrap();
+        assert!(matches!(
+            g.minimum_spanning_tree(),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
+
+    #[test]
+    fn mst_rejects_unweighted_edge_on_the_frontier() {
+        let g = Graph::from_edges(false, &[("A", "B", None, None)]).unwrap();
+        assert!(matches!(
+            g.minimum_spanning_tree(),
+            Err(GraphError::InvalidOperation(_))
+        ));
     }
 
     #[test]
