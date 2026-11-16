@@ -11,6 +11,9 @@ use std::io;
 use std::io::Write;
 use std::path::Path;
 
+/// A weighted path, an unreachable destination, or a path-specific error.
+pub type ShortestPathResult<'a> = Result<Option<(Vec<&'a str>, f64)>, GraphError>;
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct EdgeData {
     pub weight: Option<f64>,
@@ -214,6 +217,31 @@ impl PartialOrd for MstEdge<'_> {
 impl Ord for MstEdge<'_> {
     fn cmp(&self, other: &Self) -> Ordering {
         other.weight.total_cmp(&self.weight)
+    }
+}
+
+struct DijkstraState<'a> {
+    distance: f64,
+    vertex: &'a str,
+}
+
+impl PartialEq for DijkstraState<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        self.distance == other.distance
+    }
+}
+
+impl Eq for DijkstraState<'_> {}
+
+impl PartialOrd for DijkstraState<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for DijkstraState<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other.distance.total_cmp(&self.distance)
     }
 }
 
@@ -501,6 +529,185 @@ impl Graph {
         Ok(())
     }
 
+    /// Finds the shortest path from `from` to `to` using Dijkstra's algorithm.
+    pub fn dijkstra<'a>(
+        &'a self,
+        from: &'a str,
+        to: &'a str,
+    ) -> Result<Option<(Vec<&'a str>, f64)>, GraphError> {
+        if !self.has_vertex(from) {
+            return Err(GraphError::VertexNotFound(from.to_string()));
+        }
+        if !self.has_vertex(to) {
+            return Err(GraphError::VertexNotFound(to.to_string()));
+        }
+        if from == to {
+            return Ok(Some((vec![from], 0.0)));
+        }
+
+        let mut distances: HashMap<&str, f64> = HashMap::new();
+        let mut previous: HashMap<&str, &str> = HashMap::new();
+
+        for vertex in self.vertices() {
+            distances.insert(vertex, f64::INFINITY);
+        }
+        distances.insert(from, 0.0);
+
+        let mut heap: BinaryHeap<DijkstraState> = BinaryHeap::new();
+        heap.push(DijkstraState {
+            distance: 0.0,
+            vertex: from,
+        });
+        while let Some(state) = heap.pop() {
+            let current = state.vertex;
+            let current_distance = state.distance;
+            if current_distance > distances[current] {
+                continue;
+            }
+            if current == to {
+                break;
+            }
+            for neighbor in self.neighbors(current)? {
+                let edge = self
+                    .edge_data(current, neighbor)
+                    .expect("neighbor comes from an edge that exists");
+                let weight = edge.weight.ok_or_else(|| {
+                    GraphError::InvalidOperation(format!(
+                        "edge '{current}'-'{neighbor}' has no weight"
+                    ))
+                })?;
+                if !weight.is_finite() || weight < 0.0 {
+                    return Err(GraphError::InvalidOperation(format!(
+                        "edge '{current}'-'{neighbor}' has an invalid weight"
+                    )));
+                }
+                let new_distance = current_distance + weight;
+                if new_distance < distances[neighbor] {
+                    distances.insert(neighbor, new_distance);
+                    previous.insert(neighbor, current);
+
+                    heap.push(DijkstraState {
+                        distance: new_distance,
+                        vertex: neighbor,
+                    });
+                }
+            }
+        }
+
+        let distance = distances[to];
+        if distance == f64::INFINITY {
+            return Ok(None);
+        }
+
+        let mut path = vec![to];
+        let mut current = to;
+        while current != from {
+            current = *previous.get(current).ok_or_else(|| {
+                GraphError::InvalidOperation("failed to reconstruct shortest path".to_string())
+            })?;
+
+            path.push(current);
+        }
+        path.reverse();
+        Ok(Some((path, distance)))
+    }
+
+    /// Finds paths from `u1` and `u2` to `to` using Bellman-Ford's algorithm.
+    pub fn bellman_ford<'a>(
+        &'a self,
+        u1: &'a str,
+        u2: &'a str,
+        to: &'a str,
+    ) -> Result<[ShortestPathResult<'a>; 2], GraphError> {
+        for vertex in [u1, u2, to] {
+            if !self.has_vertex(vertex) {
+                return Err(GraphError::VertexNotFound(vertex.to_string()));
+            }
+        }
+
+        let reversed = self.reverse_adjacency();
+        let mut edges = Vec::new();
+        for u in self.vertices() {
+            for &v in &reversed[u] {
+                let weight = self.adjacency[v][u]
+                    .weight
+                    .filter(|w| w.is_finite())
+                    .ok_or_else(|| {
+                        GraphError::InvalidOperation(format!(
+                            "edge '{v}' -> '{u}' requires a finite weight"
+                        ))
+                    })?;
+                edges.push((u, v, weight));
+            }
+        }
+        let mut distances: HashMap<&str, f64> = self
+            .vertices()
+            .into_iter()
+            .map(|v| (v, f64::INFINITY))
+            .collect();
+        let mut previous = HashMap::new();
+        distances.insert(to, 0.0);
+
+        for _ in 1..self.vertex_count() {
+            let mut changed = false;
+            for &(u, v, weight) in &edges {
+                if distances[u] == f64::INFINITY {
+                    continue;
+                }
+                let candidate = distances[u] + weight;
+                if !candidate.is_finite() {
+                    return Err(GraphError::InvalidOperation(
+                        "path weight overflow".to_string(),
+                    ));
+                }
+                if candidate < distances[v] {
+                    distances.insert(v, candidate);
+                    previous.insert(v, u);
+                    changed = true;
+                }
+            }
+            if !changed {
+                break;
+            }
+        }
+
+        let mut affected = HashSet::new();
+        let mut queue = VecDeque::new();
+        for &(u, v, weight) in &edges {
+            if distances[u] != f64::INFINITY
+                && distances[u] + weight < distances[v]
+                && affected.insert(v)
+            {
+                queue.push_back(v);
+            }
+        }
+        while let Some(u) = queue.pop_front() {
+            for &v in &reversed[u] {
+                if affected.insert(v) {
+                    queue.push_back(v);
+                }
+            }
+        }
+        Ok([u1, u2].map(|from| {
+            if affected.contains(from) {
+                return Err(GraphError::InvalidOperation(format!(
+                    "no shortest path from '{from}' to '{to}': a negative cycle affects the path"
+                )));
+            }
+            let distance = distances[from];
+            if distance == f64::INFINITY {
+                return Ok(None);
+            }
+            let mut path = vec![from];
+            let mut current = from;
+            while current != to {
+                current = previous[current];
+                path.push(current);
+            }
+            Ok(Some((path, distance)))
+        }))
+    }
+
     /// Creates a list of edges from adjacency list.
     pub fn edge_list(&self) -> Vec<Edge> {
         let mut edges = Vec::new();
@@ -693,6 +900,95 @@ impl Graph {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bellman_ford_returns_both_paths() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("u1", "a", Some(4.0), None),
+                ("u2", "a", Some(1.0), None),
+                ("a", "v", Some(-3.0), None),
+                ("u1", "v", Some(5.0), None),
+            ],
+        )
+        .unwrap();
+        let [first, second] = g.bellman_ford("u1", "u2", "v").unwrap();
+        assert_eq!(first.unwrap(), Some((vec!["u1", "a", "v"], 1.0)));
+        assert_eq!(second.unwrap(), Some((vec!["u2", "a", "v"], -2.0)));
+        let [first, second] = g.bellman_ford("v", "v", "u1").unwrap();
+        assert_eq!(first.unwrap(), None);
+        assert_eq!(second.unwrap(), None);
+        for args in [
+            ("missing", "u2", "v"),
+            ("u1", "missing", "v"),
+            ("u1", "u2", "missing"),
+        ] {
+            assert!(matches!(
+                g.bellman_ford(args.0, args.1, args.2),
+                Err(GraphError::VertexNotFound(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn bellman_ford_reports_negative_cycle_per_source() {
+        let mut g = Graph::from_edges(
+            true,
+            &[
+                ("bad", "a", Some(0.0), None),
+                ("a", "a", Some(-1.0), None),
+                ("a", "v", Some(1.0), None),
+                ("good", "v", Some(3.0), None),
+            ],
+        )
+        .unwrap();
+        g.add_vertex("isolated").unwrap();
+        let [bad, good] = g.bellman_ford("bad", "good", "v").unwrap();
+        assert!(matches!(bad, Err(GraphError::InvalidOperation(_))));
+        assert_eq!(good.unwrap(), Some((vec!["good", "v"], 3.0)));
+        let [isolated, same] = g.bellman_ford("isolated", "v", "v").unwrap();
+        assert_eq!(isolated.unwrap(), None);
+        assert_eq!(same.unwrap(), Some((vec!["v"], 0.0)));
+        let [same, unreachable] = g.bellman_ford("v", "v", "a").unwrap();
+        assert_eq!(same.unwrap(), None);
+        assert_eq!(unreachable.unwrap(), None);
+    }
+
+    #[test]
+    fn bellman_ford_undirected_edges_and_negative_self_loop() {
+        let g = Graph::from_edges(false, &[("a", "b", Some(2.0), None)]).unwrap();
+        let [first, second] = g.bellman_ford("b", "a", "a").unwrap();
+        assert_eq!(first.unwrap(), Some((vec!["b", "a"], 2.0)));
+        assert_eq!(second.unwrap(), Some((vec!["a"], 0.0)));
+        let g = Graph::from_edges(false, &[("a", "b", Some(-2.0), None)]).unwrap();
+        assert!(
+            g.bellman_ford("a", "b", "b")
+                .unwrap()
+                .into_iter()
+                .all(|r| r.is_err())
+        );
+        let g = Graph::from_edges(true, &[("a", "a", Some(-1.0), None)]).unwrap();
+        assert!(
+            g.bellman_ford("a", "a", "a")
+                .unwrap()
+                .into_iter()
+                .all(|r| r.is_err())
+        );
+    }
+
+    #[test]
+    fn bellman_ford_rejects_invalid_weights() {
+        for weight in [
+            None,
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+            Some(f64::NEG_INFINITY),
+        ] {
+            let g = Graph::from_edges(true, &[("a", "b", weight, None)]).unwrap();
+            assert!(g.bellman_ford("a", "b", "b").is_err());
+        }
+    }
 
     #[test]
     fn new_graph_is_empty() {
@@ -1006,6 +1302,79 @@ mod tests {
         let g = Graph::from_edges(false, &[("A", "B", None, None)]).unwrap();
         assert!(matches!(
             g.minimum_spanning_tree(),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
+
+    #[test]
+    fn dijkstra_finds_shortest_weighted_path() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("A", "B", Some(4.0), None),
+                ("A", "C", Some(1.5), None),
+                ("C", "B", Some(1.0), None),
+                ("B", "D", Some(2.0), None),
+                ("C", "D", Some(5.0), None),
+            ],
+        )
+        .unwrap();
+
+        let (path, distance) = g.dijkstra("A", "D").unwrap().unwrap();
+
+        assert_eq!(path, vec!["A", "C", "B", "D"]);
+        assert!((distance - 4.5).abs() < 1e-10);
+    }
+
+    #[test]
+    fn dijkstra_returns_none_when_unreachable() {
+        let g = Graph::with_vertices(true, &["A", "B"]);
+
+        assert_eq!(g.dijkstra("A", "B").unwrap(), None);
+    }
+
+    #[test]
+    fn dijkstra_same_vertex_has_zero_distance() {
+        let g = Graph::with_vertices(true, &["A"]);
+
+        let (path, distance) = g.dijkstra("A", "A").unwrap().unwrap();
+
+        assert_eq!(path, vec!["A"]);
+        assert_eq!(distance, 0.0);
+    }
+
+    #[test]
+    fn dijkstra_respects_edge_direction() {
+        let g = Graph::from_edges(
+            true,
+            &[("A", "B", Some(2.0), None), ("B", "C", Some(3.0), None)],
+        )
+        .unwrap();
+
+        assert_eq!(g.dijkstra("A", "C").unwrap().unwrap().1, 5.0);
+        assert_eq!(g.dijkstra("C", "A").unwrap(), None);
+    }
+
+    #[test]
+    fn dijkstra_rejects_negative_weights() {
+        let g = Graph::from_edges(
+            true,
+            &[("A", "B", Some(2.0), None), ("B", "C", Some(-1.0), None)],
+        )
+        .unwrap();
+
+        assert!(matches!(
+            g.dijkstra("A", "C"),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
+
+    #[test]
+    fn dijkstra_rejects_unweighted_edges() {
+        let g = Graph::from_edges(true, &[("A", "B", None, None)]).unwrap();
+
+        assert!(matches!(
+            g.dijkstra("A", "B"),
             Err(GraphError::InvalidOperation(_))
         ));
     }

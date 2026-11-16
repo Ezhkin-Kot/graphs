@@ -117,13 +117,15 @@ fn main() {
                 println!("Odd-degree vertices removed.");
             }
 
-            ["shortest-path", u, v] | ["sp", u, v] => match graph.shortest_path_length(u, v) {
-                Ok(Some(len)) => {
-                    println!("Shortest path from '{u}' to '{v}' has {len} arc(s).")
+            ["shortest-path-bfs", u, v] | ["sp-bfs", u, v] => {
+                match graph.shortest_path_length(u, v) {
+                    Ok(Some(len)) => {
+                        println!("Shortest path from '{u}' to '{v}' has {len} arc(s).")
+                    }
+                    Ok(None) => println!("Vertex '{v}' is unreachable from '{u}'."),
+                    Err(e) => eprintln!("Error: {e}"),
                 }
-                Ok(None) => println!("Vertex '{v}' is unreachable from '{u}'."),
-                Err(e) => eprintln!("Error: {e}"),
-            },
+            }
 
             ["scc"] => {
                 let sccs = graph.strongly_connected_components();
@@ -146,6 +148,38 @@ fn main() {
                 }
                 Err(e) => eprintln!("Error: {e}"),
             },
+
+            ["shortest-path", u, v] | ["sp", u, v] => match graph.dijkstra(u, v) {
+                Ok(Some((path, distance))) => {
+                    println!("Shortest path from '{u}' to '{v}': {}", path.join(" -> "));
+                    println!("Total weight: {distance}");
+                }
+                Ok(None) => {
+                    println!("No path from '{u}' to '{v}'.");
+                }
+                Err(e) => eprintln!("Error: {e}"),
+            },
+
+            ["bellman-ford", u1, u2, v] | ["bf", u1, u2, v] => {
+                match graph.bellman_ford(u1, u2, v) {
+                    Ok(results) => {
+                        for (u, result) in [u1, u2].into_iter().zip(results) {
+                            match result {
+                                Ok(Some((path, distance))) => {
+                                    println!(
+                                        "Shortest path from '{u}' to '{v}': {}",
+                                        path.join(" -> ")
+                                    );
+                                    println!("Total weight: {distance}");
+                                }
+                                Ok(None) => println!("No path from '{u}' to '{v}'."),
+                                Err(e) => eprintln!("Error for '{u}' -> '{v}': {e}"),
+                            }
+                        }
+                    }
+                    Err(e) => eprintln!("Error: {e}"),
+                }
+            }
 
             ["save", path] | ["s", path] | ["w", path] => match graph.save_to_file_serialized(path)
             {
@@ -204,6 +238,7 @@ fn print_help() {
     println!("  leaves                   - list leaf vertices (degree 1)");
     println!("  remove-odd-degree        - remove all odd-degree vertices (single pass)");
     println!("  shortest-path <u> <v>    - number of arcs in a shortest path from <u> to <v>");
+    println!("  bellman-ford <u1> <u2> <v> - shortest paths to <v> (alias: bf)");
     println!("  mst                      - minimum spanning tree (Prim's algorithm)");
     println!("  scc                      - list strongly connected components");
     println!("  print                    - show the adjacency list");
