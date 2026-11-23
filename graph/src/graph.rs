@@ -708,6 +708,75 @@ impl Graph {
         }))
     }
 
+    /// Returns sorted vertices whose shortest distance to `to` is strictly greater than `n`.
+    pub fn n_periphery(&self, to: &str, n: f64) -> Result<Vec<&str>, GraphError> {
+        if !self.has_vertex(to) {
+            return Err(GraphError::VertexNotFound(to.to_string()));
+        }
+        if !n.is_finite() {
+            return Err(GraphError::InvalidOperation("N must be finite".to_string()));
+        }
+
+        let vertices = self.vertices();
+        let indices: HashMap<&str, usize> = vertices
+            .iter()
+            .enumerate()
+            .map(|(i, &vertex)| (vertex, i))
+            .collect();
+        let size = vertices.len();
+        let mut distances = vec![vec![f64::INFINITY; size]; size];
+        for (i, &from) in vertices.iter().enumerate() {
+            distances[i][i] = 0.0;
+            for (neighbor, edge) in &self.adjacency[from] {
+                let weight = edge.weight.filter(|w| w.is_finite()).ok_or_else(|| {
+                    GraphError::InvalidOperation(format!(
+                        "edge '{from}' -> '{neighbor}' requires a finite weight"
+                    ))
+                })?;
+                let j = indices[neighbor.as_str()];
+                distances[i][j] = distances[i][j].min(weight);
+            }
+        }
+
+        for k in 0..size {
+            for i in 0..size {
+                if distances[i][k] == f64::INFINITY {
+                    continue;
+                }
+                for j in 0..size {
+                    if distances[k][j] == f64::INFINITY {
+                        continue;
+                    }
+                    let candidate = distances[i][k] + distances[k][j];
+                    if !candidate.is_finite() {
+                        return Err(GraphError::InvalidOperation(
+                            "path weight overflow".to_string(),
+                        ));
+                    }
+                    if candidate < distances[i][j] {
+                        distances[i][j] = candidate;
+                    }
+                }
+            }
+        }
+
+        let target = indices[to];
+        let negative_cycles: Vec<usize> = (0..size)
+            .filter(|&k| distances[k][k] < 0.0 && distances[k][target] != f64::INFINITY)
+            .collect();
+        Ok(vertices
+            .into_iter()
+            .enumerate()
+            .filter(|&(i, _)| {
+                distances[i][target] > n
+                    && !negative_cycles
+                        .iter()
+                        .any(|&k| distances[i][k] != f64::INFINITY)
+            })
+            .map(|(_, vertex)| vertex)
+            .collect())
+    }
+
     /// Creates a list of edges from adjacency list.
     pub fn edge_list(&self) -> Vec<Edge> {
         let mut edges = Vec::new();
@@ -900,6 +969,126 @@ impl Graph {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn n_periphery_uses_shortest_incoming_distances_and_strict_threshold() {
+        let mut g = Graph::from_edges(
+            true,
+            &[
+                ("a", "target", Some(10.0), None),
+                ("a", "b", Some(4.0), None),
+                ("b", "target", Some(-2.0), None),
+                ("c", "target", Some(2.5), None),
+                ("target", "out", Some(1.0), None),
+            ],
+        )
+        .unwrap();
+        g.add_vertex("isolated").unwrap();
+        assert_eq!(
+            g.n_periphery("target", 2.0).unwrap(),
+            vec!["c", "isolated", "out"]
+        );
+        assert_eq!(
+            g.n_periphery("target", -1.0).unwrap(),
+            vec!["a", "c", "isolated", "out", "target"]
+        );
+    }
+
+    #[test]
+    fn n_periphery_excludes_only_routes_affected_by_negative_cycles() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("bad", "a", Some(1.0), None),
+                ("a", "b", Some(-2.0), None),
+                ("b", "a", Some(1.0), None),
+                ("b", "target", Some(100.0), None),
+                ("bad", "target", Some(20.0), None),
+                ("good", "target", Some(5.0), None),
+                // This cycle cannot reach the target, even though good can reach it.
+                ("good", "dead", Some(1.0), None),
+                ("dead", "dead", Some(-1.0), None),
+                // This cycle can reach the target but good cannot reach it.
+                ("separate", "separate", Some(-1.0), None),
+                ("separate", "target", Some(1.0), None),
+            ],
+        )
+        .unwrap();
+        assert_eq!(g.n_periphery("target", 0.0).unwrap(), vec!["dead", "good"]);
+    }
+
+    #[test]
+    fn n_periphery_handles_undirected_graphs() {
+        let mut g = Graph::from_edges(
+            false,
+            &[("a", "b", Some(2.0), None), ("b", "c", Some(3.0), None)],
+        )
+        .unwrap();
+        g.add_vertex("isolated").unwrap();
+        assert_eq!(g.n_periphery("a", 2.0).unwrap(), vec!["c", "isolated"]);
+
+        // An undirected negative edge allows an arbitrarily negative closed walk.
+        g.add_edge("a", "c", Some(-1.0), None).unwrap();
+        assert_eq!(g.n_periphery("a", -100.0).unwrap(), vec!["isolated"]);
+    }
+
+    #[test]
+    fn n_periphery_handles_self_loops_and_empty_results() {
+        let g = Graph::with_vertices(true, &["a"]);
+        assert!(g.n_periphery("a", 0.0).unwrap().is_empty());
+        assert_eq!(g.n_periphery("a", -1.0).unwrap(), vec!["a"]);
+        let g = Graph::from_edges(true, &[("a", "a", Some(5.0), None)]).unwrap();
+        assert!(g.n_periphery("a", 0.0).unwrap().is_empty());
+        let g = Graph::from_edges(true, &[("a", "a", Some(-1.0), None)]).unwrap();
+        assert!(g.n_periphery("a", -100.0).unwrap().is_empty());
+    }
+
+    #[test]
+    fn n_periphery_rejects_invalid_input() {
+        let g = Graph::with_vertices(true, &["a"]);
+        assert!(matches!(
+            g.n_periphery("missing", 0.0),
+            Err(GraphError::VertexNotFound(_))
+        ));
+        assert!(matches!(
+            Graph::new(true).n_periphery("missing", 0.0),
+            Err(GraphError::VertexNotFound(_))
+        ));
+        for n in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            assert!(matches!(
+                g.n_periphery("a", n),
+                Err(GraphError::InvalidOperation(_))
+            ));
+        }
+        for weight in [
+            None,
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+            Some(f64::NEG_INFINITY),
+        ] {
+            let g = Graph::from_edges(true, &[("a", "b", weight, None)]).unwrap();
+            assert!(matches!(
+                g.n_periphery("a", 0.0),
+                Err(GraphError::InvalidOperation(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn n_periphery_reports_path_weight_overflow() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("a", "b", Some(f64::MAX), None),
+                ("b", "c", Some(f64::MAX), None),
+            ],
+        )
+        .unwrap();
+        assert!(matches!(
+            g.n_periphery("c", 0.0),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
 
     #[test]
     fn bellman_ford_returns_both_paths() {

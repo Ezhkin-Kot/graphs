@@ -181,6 +181,19 @@ fn main() {
                 }
             }
 
+            ["n-periphery", vertex, n] | ["np", vertex, n] => match n.parse::<f64>() {
+                Ok(n) => match graph.n_periphery(vertex, n) {
+                    Ok(vertices) if vertices.is_empty() => {
+                        println!("{n}-periphery of '{vertex}' is empty.");
+                    }
+                    Ok(vertices) => {
+                        println!("{n}-periphery of '{vertex}': {}", vertices.join(", "));
+                    }
+                    Err(e) => eprintln!("Error: {e}"),
+                },
+                Err(_) => eprintln!("Error: invalid N '{n}'"),
+            },
+
             ["save", path] | ["s", path] | ["w", path] => match graph.save_to_file_serialized(path)
             {
                 Ok(()) => println!("Graph saved to '{path}' (reloadable format)."),
@@ -239,6 +252,8 @@ fn print_help() {
     println!("  remove-odd-degree        - remove all odd-degree vertices (single pass)");
     println!("  shortest-path <u> <v>    - number of arcs in a shortest path from <u> to <v>");
     println!("  bellman-ford <u1> <u2> <v> - shortest paths to <v> (alias: bf)");
+    println!("  n-periphery <v> <N>      - vertices with distance to <v> > N (Floyd, alias: np)");
+    println!("                             unreachable: +inf; negative-cycle routes: -inf");
     println!("  mst                      - minimum spanning tree (Prim's algorithm)");
     println!("  scc                      - list strongly connected components");
     println!("  print                    - show the adjacency list");
