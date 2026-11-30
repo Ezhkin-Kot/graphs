@@ -181,6 +181,13 @@ fn main() {
                 }
             }
 
+            ["max-flow", source, sink] | ["mf", source, sink] => {
+                match graph.max_flow(source, sink) {
+                    Ok(flow) => println!("Maximum flow from '{source}' to '{sink}': {flow}"),
+                    Err(e) => eprintln!("Error: {e}"),
+                }
+            }
+
             ["n-periphery", vertex, n] | ["np", vertex, n] => match n.parse::<f64>() {
                 Ok(n) => match graph.n_periphery(vertex, n) {
                     Ok(vertices) if vertices.is_empty() => {
@@ -252,6 +259,8 @@ fn print_help() {
     println!("  remove-odd-degree        - remove all odd-degree vertices (single pass)");
     println!("  shortest-path <u> <v>    - number of arcs in a shortest path from <u> to <v>");
     println!("  bellman-ford <u1> <u2> <v> - shortest paths to <v> (alias: bf)");
+    println!("  max-flow <source> <sink> - maximum flow (Edmonds-Karp, alias: mf)");
+    println!("                             directed graph; weights are nonnegative capacities");
     println!("  n-periphery <v> <N>      - vertices with distance to <v> > N (Floyd, alias: np)");
     println!("                             unreachable: +inf; negative-cycle routes: -inf");
     println!("  mst                      - minimum spanning tree (Prim's algorithm)");

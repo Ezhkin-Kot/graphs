@@ -76,6 +76,12 @@ pub struct Graph {
     adjacency: HashMap<String, HashMap<String, EdgeData>>,
 }
 
+struct ResidualEdge {
+    to: usize,
+    reverse: usize,
+    capacity: f64,
+}
+
 impl Graph {
     pub fn new(directed: bool) -> Self {
         Graph {
@@ -777,6 +783,107 @@ impl Graph {
             .collect())
     }
 
+    /// Finds the maximum flow from `source` to `sink` using Edmonds-Karp.
+    pub fn max_flow(&self, source: &str, sink: &str) -> Result<f64, GraphError> {
+        for vertex in [source, sink] {
+            if !self.has_vertex(vertex) {
+                return Err(GraphError::VertexNotFound(vertex.to_string()));
+            }
+        }
+        if !self.directed {
+            return Err(GraphError::InvalidOperation(
+                "maximum flow requires a directed graph".to_string(),
+            ));
+        }
+        if source == sink {
+            return Err(GraphError::InvalidOperation(
+                "source and sink must be different vertices".to_string(),
+            ));
+        }
+
+        let vertices = self.vertices();
+        let indices: HashMap<&str, usize> = vertices
+            .iter()
+            .enumerate()
+            .map(|(i, &vertex)| (vertex, i))
+            .collect();
+        let mut residual: Vec<Vec<ResidualEdge>> =
+            (0..vertices.len()).map(|_| Vec::new()).collect();
+        for edge in self.edge_list() {
+            let capacity = edge
+                .weight
+                .filter(|w| w.is_finite() && *w >= 0.0)
+                .ok_or_else(|| {
+                    GraphError::InvalidOperation(format!(
+                        "edge '{}' -> '{}' requires a finite nonnegative capacity",
+                        edge.from, edge.to
+                    ))
+                })?;
+            let from = indices[edge.from.as_str()];
+            let to = indices[edge.to.as_str()];
+            if from == to {
+                continue;
+            }
+            let forward = residual[from].len();
+            let reverse = residual[to].len();
+            residual[from].push(ResidualEdge {
+                to,
+                reverse,
+                capacity,
+            });
+            residual[to].push(ResidualEdge {
+                to: from,
+                reverse: forward,
+                capacity: 0.0,
+            });
+        }
+
+        let source = indices[source];
+        let sink = indices[sink];
+        let mut total = 0.0;
+        loop {
+            let mut previous = vec![None; vertices.len()];
+            let mut queue = VecDeque::from([source]);
+            previous[source] = Some((source, 0));
+            'bfs: while let Some(from) = queue.pop_front() {
+                for (index, edge) in residual[from].iter().enumerate() {
+                    if edge.capacity > 0.0 && previous[edge.to].is_none() {
+                        previous[edge.to] = Some((from, index));
+                        if edge.to == sink {
+                            break 'bfs;
+                        }
+                        queue.push_back(edge.to);
+                    }
+                }
+            }
+            if previous[sink].is_none() {
+                return Ok(total);
+            }
+
+            let mut amount = f64::INFINITY;
+            let mut current = sink;
+            while current != source {
+                let (from, index) = previous[current].expect("BFS found a path");
+                amount = amount.min(residual[from][index].capacity);
+                current = from;
+            }
+            total += amount;
+            if !total.is_finite() {
+                return Err(GraphError::InvalidOperation(
+                    "maximum flow overflow".to_string(),
+                ));
+            }
+            current = sink;
+            while current != source {
+                let (from, index) = previous[current].expect("BFS found a path");
+                let reverse = residual[from][index].reverse;
+                residual[from][index].capacity -= amount;
+                residual[current][reverse].capacity += amount;
+                current = from;
+            }
+        }
+    }
+
     /// Creates a list of edges from adjacency list.
     pub fn edge_list(&self) -> Vec<Edge> {
         let mut edges = Vec::new();
@@ -971,6 +1078,147 @@ mod tests {
     use super::*;
 
     #[test]
+    fn max_flow_example_and_graph_preservation() {
+        let g = Graph::parse(include_str!("../data/max_flow.txt")).unwrap();
+        let before = g.to_serialized_string();
+        assert_eq!(g.max_flow("A", "F").unwrap(), 23.0);
+        assert_eq!(g.max_flow("A", "F").unwrap(), 23.0);
+        assert_eq!(g.max_flow("F", "A").unwrap(), 0.0);
+        assert_eq!(g.to_serialized_string(), before);
+    }
+
+    #[test]
+    fn max_flow_cancels_previous_flow_with_antiparallel_edges() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("s", "a", Some(1.0), None),
+                ("s", "b", Some(1.0), None),
+                ("a", "c", Some(1.0), None),
+                ("a", "d", Some(1.0), None),
+                ("b", "c", Some(1.0), None),
+                ("c", "a", Some(0.25), None),
+                ("c", "t", Some(1.0), None),
+                ("d", "t", Some(1.0), None),
+            ],
+        )
+        .unwrap();
+        assert_eq!(g.max_flow("s", "t").unwrap(), 2.0);
+    }
+
+    #[test]
+    fn max_flow_handles_fractional_capacities_zero_edges_and_self_loops() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("s", "s", Some(100.0), None),
+                ("s", "a", Some(0.1), None),
+                ("a", "t", Some(0.1), None),
+                ("s", "t", Some(0.2), None),
+                ("s", "b", Some(0.0), None),
+                ("b", "t", Some(10.0), None),
+                ("t", "t", Some(100.0), None),
+            ],
+        )
+        .unwrap();
+        assert!((g.max_flow("s", "t").unwrap() - 0.3).abs() < 1e-12);
+        let g = Graph::from_edges(true, &[("s", "t", Some(1e-20), None)]).unwrap();
+        assert_eq!(g.max_flow("s", "t").unwrap(), 1e-20);
+        let g = Graph::with_vertices(true, &["s", "t"]);
+        assert_eq!(g.max_flow("s", "t").unwrap(), 0.0);
+    }
+
+    #[test]
+    fn max_flow_rejects_invalid_arguments_and_capacities() {
+        let g = Graph::with_vertices(true, &["s", "t"]);
+        for (source, sink) in [("missing", "t"), ("s", "missing")] {
+            assert!(matches!(
+                g.max_flow(source, sink),
+                Err(GraphError::VertexNotFound(_))
+            ));
+        }
+        assert!(matches!(
+            g.max_flow("s", "s"),
+            Err(GraphError::InvalidOperation(_))
+        ));
+        let g = Graph::with_vertices(false, &["s", "t"]);
+        assert!(matches!(
+            g.max_flow("s", "t"),
+            Err(GraphError::InvalidOperation(_))
+        ));
+        for capacity in [
+            None,
+            Some(-1.0),
+            Some(f64::NAN),
+            Some(f64::INFINITY),
+            Some(f64::NEG_INFINITY),
+        ] {
+            let mut g = Graph::with_vertices(true, &["s", "t", "isolated"]);
+            g.add_edge("isolated", "isolated", capacity, None).unwrap();
+            assert!(matches!(
+                g.max_flow("s", "t"),
+                Err(GraphError::InvalidOperation(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn max_flow_reports_overflow() {
+        let g = Graph::from_edges(
+            true,
+            &[
+                ("s", "a", Some(f64::MAX), None),
+                ("a", "t", Some(f64::MAX), None),
+                ("s", "t", Some(f64::MAX), None),
+            ],
+        )
+        .unwrap();
+        assert!(matches!(
+            g.max_flow("s", "t"),
+            Err(GraphError::InvalidOperation(_))
+        ));
+    }
+
+    #[test]
+    fn max_flow_matches_minimum_cut_on_all_four_vertex_unit_networks() {
+        let vertices = ["s", "a", "b", "t"];
+        let edges: Vec<_> = (0..4)
+            .flat_map(|from| {
+                (0..4)
+                    .filter(move |&to| from != to)
+                    .map(move |to| (from, to))
+            })
+            .collect();
+        for mask in 0..(1 << edges.len()) {
+            let mut g = Graph::with_vertices(true, &vertices);
+            for (bit, &(from, to)) in edges.iter().enumerate() {
+                if mask & (1 << bit) != 0 {
+                    g.add_edge(vertices[from], vertices[to], Some(1.0), None)
+                        .unwrap();
+                }
+            }
+            let min_cut = (0..4)
+                .map(|subset| {
+                    let inside = [true, subset & 1 != 0, subset & 2 != 0, false];
+                    edges
+                        .iter()
+                        .enumerate()
+                        .filter(|&(bit, &(from, to))| {
+                            mask & (1 << bit) != 0 && inside[from] && !inside[to]
+                        })
+                        .count()
+                })
+                .min()
+                .unwrap();
+            assert_eq!(
+                g.max_flow("s", "t").unwrap(),
+                min_cut as f64,
+                "network {mask}"
+            );
+        }
+    }
+
+    #[test]
     fn n_periphery_uses_shortest_incoming_distances_and_strict_threshold() {
         let mut g = Graph::from_edges(
             true,
@@ -1005,10 +1253,8 @@ mod tests {
                 ("b", "target", Some(100.0), None),
                 ("bad", "target", Some(20.0), None),
                 ("good", "target", Some(5.0), None),
-                // This cycle cannot reach the target, even though good can reach it.
                 ("good", "dead", Some(1.0), None),
                 ("dead", "dead", Some(-1.0), None),
-                // This cycle can reach the target but good cannot reach it.
                 ("separate", "separate", Some(-1.0), None),
                 ("separate", "target", Some(1.0), None),
             ],
@@ -1027,7 +1273,6 @@ mod tests {
         g.add_vertex("isolated").unwrap();
         assert_eq!(g.n_periphery("a", 2.0).unwrap(), vec!["c", "isolated"]);
 
-        // An undirected negative edge allows an arbitrarily negative closed walk.
         g.add_edge("a", "c", Some(-1.0), None).unwrap();
         assert_eq!(g.n_periphery("a", -100.0).unwrap(), vec!["isolated"]);
     }
@@ -1329,7 +1574,6 @@ mod tests {
 
     #[test]
     fn leaves_directed_use_total_degree() {
-        // A -> B -> C: B has out-degree 1 and in-degree 1 (total 2), so it's not a leaf.
         let g = Graph::from_edges(true, &[("A", "B", None, None), ("B", "C", None, None)]).unwrap();
         assert_eq!(g.leaves(), vec!["A", "C"]);
     }
@@ -1342,8 +1586,6 @@ mod tests {
 
     #[test]
     fn remove_odd_degree_vertices_drops_only_odd_degree_ones() {
-        // A-B-C-D-A is a 4-cycle (every vertex has degree 2), plus a pendant
-        // edge C-E giving C degree 3 and E degree 1.
         let g = Graph::from_edges(
             false,
             &[
@@ -1366,8 +1608,6 @@ mod tests {
 
     #[test]
     fn remove_odd_degree_vertices_keeps_vertices_turned_odd_by_removal() {
-        // A-B-C path: A and C have degree 1 (odd), B has degree 2 (even).
-        // Removing A and C leaves B isolated (degree 0), which stays.
         let g =
             Graph::from_edges(false, &[("A", "B", None, None), ("B", "C", None, None)]).unwrap();
 
@@ -1394,7 +1634,6 @@ mod tests {
 
     #[test]
     fn scc_directed_cycle_is_one_component() {
-        // A -> B -> C -> A: every vertex can reach every other, one SCC.
         let g = Graph::from_edges(
             true,
             &[
@@ -1411,8 +1650,6 @@ mod tests {
 
     #[test]
     fn scc_dag_has_one_component_per_vertex() {
-        // A -> B -> C with no way back: no cycles, so every vertex is its
-        // own strongly connected component.
         let g = Graph::from_edges(true, &[("A", "B", None, None), ("B", "C", None, None)]).unwrap();
         let sccs = g.strongly_connected_components();
         assert_eq!(sccs.len(), 3);
@@ -1420,8 +1657,6 @@ mod tests {
 
     #[test]
     fn scc_finds_multiple_components_and_connecting_bridge() {
-        // Two cycles A<->B and C<->D, joined by a one-way bridge B -> C.
-        // The bridge doesn't merge them: still 2 components.
         let g = Graph::from_edges(
             true,
             &[
@@ -1440,7 +1675,6 @@ mod tests {
 
     #[test]
     fn scc_undirected_matches_connected_components() {
-        // Undirected graph: A-B-C connected, D isolated -> 2 components.
         let mut g =
             Graph::from_edges(false, &[("A", "B", None, None), ("B", "C", None, None)]).unwrap();
         g.add_vertex("D").unwrap();
@@ -1590,7 +1824,6 @@ mod tests {
 
     #[test]
     fn shortest_path_length_picks_the_shorter_of_two_routes() {
-        // A-B-C is a shortcut (length 2); A-D-E-C is longer (length 3).
         let g = Graph::from_edges(
             false,
             &[
