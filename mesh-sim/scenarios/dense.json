@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "nodes": [
+    {
+      "name": "N01",
+      "pos": [
+        210.0,
+        180.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N02",
+      "pos": [
+        350.0,
+        180.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N03",
+      "pos": [
+        490.0,
+        180.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N04",
+      "pos": [
+        630.0,
+        180.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N05",
+      "pos": [
+        770.0,
+        180.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N06",
+      "pos": [
+        210.0,
+        340.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N07",
+      "pos": [
+        350.0,
+        340.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N08",
+      "pos": [
+        490.0,
+        340.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N09",
+      "pos": [
+        630.0,
+        340.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N10",
+      "pos": [
+        770.0,
+        340.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N11",
+      "pos": [
+        210.0,
+        500.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N12",
+      "pos": [
+        350.0,
+        500.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N13",
+      "pos": [
+        490.0,
+        500.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N14",
+      "pos": [
+        630.0,
+        500.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N15",
+      "pos": [
+        770.0,
+        500.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    }
+  ],
+  "settings": {
+    "loss": 0.0,
+    "airtime": 550,
+    "hop_limit": 5,
+    "collisions": true,
+    "protocol": "Managed",
+    "seed": 0,
+    "carrier_sense": true,
+    "frequency_mhz": 868.0,
+    "path_loss_exponent": 3.45,
+    "noise_floor_dbm": -117.0,
+    "snr_threshold_db": -15.0
+  },
+  "terrain": []
+}

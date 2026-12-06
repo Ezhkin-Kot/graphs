@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "nodes": [
+    {
+      "name": "N01",
+      "pos": [
+        100.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N02",
+      "pos": [
+        120.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N03",
+      "pos": [
+        300.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N04",
+      "pos": [
+        500.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    }
+  ],
+  "settings": {
+    "loss": 0.0,
+    "airtime": 550,
+    "hop_limit": 5,
+    "collisions": false,
+    "protocol": "Managed",
+    "seed": 42,
+    "carrier_sense": false,
+    "frequency_mhz": 868.0,
+    "path_loss_exponent": 3.5,
+    "noise_floor_dbm": -117.0,
+    "snr_threshold_db": -15.0
+  },
+  "terrain": []
+}

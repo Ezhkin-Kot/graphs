@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "nodes": [],
+  "settings": {
+    "loss": 0.0,
+    "airtime": 550,
+    "hop_limit": 5,
+    "collisions": true,
+    "protocol": "Managed",
+    "seed": 0,
+    "carrier_sense": true,
+    "frequency_mhz": 868.0,
+    "path_loss_exponent": 3.45,
+    "noise_floor_dbm": -117.0,
+    "snr_threshold_db": -15.0
+  },
+  "terrain": []
+}

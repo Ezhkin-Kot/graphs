@@ -1,0 +1,154 @@
+{
+  "version": 2,
+  "nodes": [
+    {
+      "name": "N01",
+      "pos": [
+        80.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N02",
+      "pos": [
+        240.0,
+        220.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N03",
+      "pos": [
+        240.0,
+        480.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N04",
+      "pos": [
+        410.0,
+        150.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N05",
+      "pos": [
+        410.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N06",
+      "pos": [
+        410.0,
+        550.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N07",
+      "pos": [
+        590.0,
+        220.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 12.0
+    },
+    {
+      "name": "N08",
+      "pos": [
+        590.0,
+        480.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N09",
+      "pos": [
+        760.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    },
+    {
+      "name": "N10",
+      "pos": [
+        920.0,
+        350.0
+      ],
+      "enabled": true,
+      "relay": true,
+      "tx_power_dbm": 22.0,
+      "height_m": 2.0
+    }
+  ],
+  "settings": {
+    "loss": 0.0,
+    "airtime": 550,
+    "hop_limit": 5,
+    "collisions": true,
+    "protocol": "Managed",
+    "seed": 0,
+    "carrier_sense": true,
+    "frequency_mhz": 868.0,
+    "path_loss_exponent": 3.45,
+    "noise_floor_dbm": -117.0,
+    "snr_threshold_db": -15.0
+  },
+  "terrain": [
+    {
+      "kind": "Forest",
+      "min": [
+        300.0,
+        60.0
+      ],
+      "max": [
+        535.0,
+        260.0
+      ],
+      "attenuation_db_per_km": 8.0
+    },
+    {
+      "kind": "City",
+      "min": [
+        620.0,
+        420.0
+      ],
+      "max": [
+        885.0,
+        615.0
+      ],
+      "attenuation_db_per_km": 14.0
+    }
+  ]
+}
