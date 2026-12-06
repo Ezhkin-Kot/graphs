@@ -1,0 +1,27 @@
+{
+  "case": "02-common",
+  "data": "undirected_unweighted.txt",
+  "commands": [
+    "cn B C",
+    "cn A I",
+    "cn A X"
+  ],
+  "columns": 74,
+  "rows": 10,
+  "parent_pid": 35150,
+  "driver_pid": 35152,
+  "ghostty_pid": 35149,
+  "terminal_output": "graph $ ./target/debug/graph data/undirected_unweighted.txt\nLoaded graph from file 'data/undirected_unweighted.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> cn B C\nVertices 'B' and 'C' have 2 common neighbor(s): A, D\n> cn A I\nVertices 'A' and 'I' have no common neighbor.\n> cn A X\nError: vertex 'X' not found\n> ",
+  "window": {
+    "bounds": {
+      "Height": 209,
+      "Width": 606,
+      "X": -979,
+      "Y": -740
+    },
+    "id": 47368,
+    "name": "graph",
+    "pid": 35149
+  },
+  "window_rows": 11
+}

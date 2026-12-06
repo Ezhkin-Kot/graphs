@@ -1,0 +1,25 @@
+{
+  "case": "11-rerouting",
+  "data": "max_flow_rerouting.txt",
+  "commands": [
+    "mf s t"
+  ],
+  "columns": 74,
+  "rows": 6,
+  "parent_pid": 35930,
+  "driver_pid": 35931,
+  "ghostty_pid": 35929,
+  "terminal_output": "graph $ ./target/debug/graph data/max_flow_rerouting.txt\nLoaded graph from file 'data/max_flow_rerouting.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> mf s t\nMaximum flow from 's' to 't': 2\n> ",
+  "window": {
+    "bounds": {
+      "Height": 164,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47500,
+    "name": "graph",
+    "pid": 35929
+  },
+  "window_rows": 8
+}

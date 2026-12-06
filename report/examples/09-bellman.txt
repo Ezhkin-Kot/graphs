@@ -1,0 +1,17 @@
+$ cargo run -- data/bellman_ford.txt
+Loaded graph from file 'data/bellman_ford.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> bf A B G
+Shortest path from 'A' to 'G': A -> C -> D -> E -> F -> G
+Total weight: 6
+Shortest path from 'B' to 'G': B -> D -> E -> F -> G
+Total weight: 5
+> bf G G A
+No path from 'G' to 'A'.
+No path from 'G' to 'A'.
+> bf G G G
+Shortest path from 'G' to 'G': G
+Total weight: 0
+Shortest path from 'G' to 'G': G
+Total weight: 0
+> exit

@@ -1,0 +1,8 @@
+$ cargo run -- data/max_flow_fractional.txt
+Loaded graph from file 'data/max_flow_fractional.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> mf s t
+Maximum flow from 's' to 't': 0.30000000000000004
+> mf s z
+Maximum flow from 's' to 'z': 0
+> exit

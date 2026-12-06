@@ -1,0 +1,26 @@
+{
+  "case": "10-periphery",
+  "data": "n_periphery.txt",
+  "commands": [
+    "np H 4",
+    "np H 3"
+  ],
+  "columns": 74,
+  "rows": 8,
+  "parent_pid": 35698,
+  "driver_pid": 35700,
+  "ghostty_pid": 35697,
+  "terminal_output": "graph $ ./target/debug/graph data/n_periphery.txt\nLoaded graph from file 'data/n_periphery.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> np H 4\n4-periphery of 'H': A, C\n> np H 3\n3-periphery of 'H': A, C\n> ",
+  "window": {
+    "bounds": {
+      "Height": 179,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47464,
+    "name": "graph",
+    "pid": 35697
+  },
+  "window_rows": 9
+}

@@ -1,0 +1,12 @@
+$ cargo run -- data/dijkstra.txt
+Loaded graph from file 'data/dijkstra.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> sp A H
+Shortest path from 'A' to 'H': A -> C -> B -> D -> F -> G -> H
+Total weight: 9.7
+> sp A I
+No path from 'A' to 'I'.
+> sp A A
+Shortest path from 'A' to 'A': A
+Total weight: 0
+> exit

@@ -1,0 +1,26 @@
+$ cargo run -- data/odd_degree_removal_example.txt
+Loaded graph from file 'data/odd_degree_removal_example.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> print
+Graph (undirected), vertices: 10, edges: 8
+  A -> B
+  B -> A, C
+  C -> B, D
+  D -> C, E
+  E -> D
+  F -> G, H, I
+  G -> F, H
+  H -> F, G
+  I -> F
+  J: (isolated)
+> rod
+Odd-degree vertices removed.
+> print
+Graph (undirected), vertices: 6, edges: 3
+  B -> C
+  C -> B, D
+  D -> C
+  G -> H
+  H -> G
+  J: (isolated)
+> exit

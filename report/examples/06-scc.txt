@@ -1,0 +1,9 @@
+$ cargo run -- data/scc_example.txt
+Loaded graph from file 'data/scc_example.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> scc
+Strongly connected components: 3
+  A, B, C
+  D, E, F
+  G, H
+> exit

@@ -1,0 +1,28 @@
+{
+  "case": "05-bfs",
+  "data": "shortest_path_example.txt",
+  "commands": [
+    "sp-bfs A D",
+    "sp-bfs D A",
+    "sp-bfs A A",
+    "sp-bfs A G"
+  ],
+  "columns": 74,
+  "rows": 12,
+  "parent_pid": 35352,
+  "driver_pid": 35354,
+  "ghostty_pid": 35351,
+  "terminal_output": "graph $ ./target/debug/graph data/shortest_path_example.txt\nLoaded graph from file 'data/shortest_path_example.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> sp-bfs A D\nShortest path from 'A' to 'D' has 2 arc(s).\n> sp-bfs D A\nVertex 'A' is unreachable from 'D'.\n> sp-bfs A A\nShortest path from 'A' to 'A' has 0 arc(s).\n> sp-bfs A G\nVertex 'G' is unreachable from 'A'.\n> ",
+  "window": {
+    "bounds": {
+      "Height": 241,
+      "Width": 608,
+      "X": -980,
+      "Y": -741
+    },
+    "id": 47404,
+    "name": "graph",
+    "pid": 35351
+  },
+  "window_rows": 13
+}

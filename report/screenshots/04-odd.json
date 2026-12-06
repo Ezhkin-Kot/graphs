@@ -1,0 +1,27 @@
+{
+  "case": "04-odd",
+  "data": "odd_degree_removal_example.txt",
+  "commands": [
+    "print",
+    "rod",
+    "print"
+  ],
+  "columns": 74,
+  "rows": 26,
+  "parent_pid": 35279,
+  "driver_pid": 35280,
+  "ghostty_pid": 35278,
+  "terminal_output": "graph $ ./target/debug/graph data/odd_degree_removal_example.txt\nLoaded graph from file 'data/odd_degree_removal_example.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> print\nGraph (undirected), vertices: 10, edges: 8\n  A -> B\n  B -> A, C\n  C -> B, D\n  D -> C, E\n  E -> D\n  F -> G, H, I\n  G -> F, H\n  H -> F, G\n  I -> F\n  J: (isolated)\n> rod\nOdd-degree vertices removed.\n> print\nGraph (undirected), vertices: 6, edges: 3\n  B -> C\n  C -> B, D\n  D -> C\n  G -> H\n  H -> G\n  J: (isolated)\n> ",
+  "window": {
+    "bounds": {
+      "Height": 451,
+      "Width": 608,
+      "X": -980,
+      "Y": -741
+    },
+    "id": 47392,
+    "name": "graph",
+    "pid": 35278
+  },
+  "window_rows": 27
+}

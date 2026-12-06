@@ -1,0 +1,27 @@
+{
+  "case": "08-dijkstra",
+  "data": "dijkstra.txt",
+  "commands": [
+    "sp A H",
+    "sp A I",
+    "sp A A"
+  ],
+  "columns": 74,
+  "rows": 12,
+  "parent_pid": 35571,
+  "driver_pid": 35572,
+  "ghostty_pid": 35570,
+  "terminal_output": "graph $ ./target/debug/graph data/dijkstra.txt\nLoaded graph from file 'data/dijkstra.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> sp A H\nShortest path from 'A' to 'H': A -> C -> B -> D -> F -> G -> H\nTotal weight: 9.7\n> sp A I\nNo path from 'A' to 'I'.\n> sp A A\nShortest path from 'A' to 'A': A\nTotal weight: 0\n> ",
+  "window": {
+    "bounds": {
+      "Height": 239,
+      "Width": 606,
+      "X": -979,
+      "Y": -740
+    },
+    "id": 47440,
+    "name": "graph",
+    "pid": 35570
+  },
+  "window_rows": 13
+}

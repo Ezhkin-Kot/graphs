@@ -1,0 +1,12 @@
+$ cargo run -- data/max_flow.txt
+Loaded graph from file 'data/max_flow.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> mf A F
+Maximum flow from 'A' to 'F': 23
+> mf F A
+Maximum flow from 'F' to 'A': 0
+> mf A A
+Error: invalid operation: source and sink must be different vertices
+> mf A F
+Maximum flow from 'A' to 'F': 23
+> exit

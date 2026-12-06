@@ -1,0 +1,28 @@
+{
+  "case": "11-flow",
+  "data": "max_flow.txt",
+  "commands": [
+    "mf A F",
+    "mf F A",
+    "mf A A",
+    "mf A F"
+  ],
+  "columns": 74,
+  "rows": 12,
+  "parent_pid": 35858,
+  "driver_pid": 35860,
+  "ghostty_pid": 35857,
+  "terminal_output": "graph $ ./target/debug/graph data/max_flow.txt\nLoaded graph from file 'data/max_flow.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> mf A F\nMaximum flow from 'A' to 'F': 23\n> mf F A\nMaximum flow from 'F' to 'A': 0\n> mf A A\nError: invalid operation: source and sink must be different vertices\n> mf A F\nMaximum flow from 'A' to 'F': 23\n> ",
+  "window": {
+    "bounds": {
+      "Height": 239,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47488,
+    "name": "graph",
+    "pid": 35857
+  },
+  "window_rows": 13
+}

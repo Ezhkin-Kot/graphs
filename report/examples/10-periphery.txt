@@ -1,0 +1,8 @@
+$ cargo run -- data/n_periphery.txt
+Loaded graph from file 'data/n_periphery.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> np H 4
+4-periphery of 'H': A, C
+> np H 3
+3-periphery of 'H': A, C
+> exit

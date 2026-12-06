@@ -1,0 +1,32 @@
+$ cargo run -- data/undirected_unweighted.txt
+Loaded graph from file 'data/undirected_unweighted.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> av K
+Vertex 'K' added.
+> ae J K 2 bridge
+Edge 'J' -> 'K' added.
+> ae J K
+Error: edge 'J' -> 'K' already exists
+> re J K
+Edge 'J' -> 'K' removed.
+> rv K
+Vertex 'K' removed.
+> rv X
+Error: vertex 'X' not found
+> save /tmp/graphs-report-roundtrip.txt
+Graph saved to '/tmp/graphs-report-roundtrip.txt' (reloadable format).
+> load /tmp/graphs-report-roundtrip.txt
+Graph loaded from '/tmp/graphs-report-roundtrip.txt'.
+> print
+Graph (undirected), vertices: 10, edges: 10
+  A -> B, C, H
+  B -> A, D
+  C -> A, D
+  D -> B, C, E
+  E -> D, E [label = loop], F
+  F -> E, G
+  G -> F, H
+  H -> A, G
+  I: (isolated)
+  J: (isolated)
+> exit

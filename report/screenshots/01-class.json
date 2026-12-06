@@ -1,0 +1,33 @@
+{
+  "case": "01-class",
+  "data": "undirected_unweighted.txt",
+  "commands": [
+    "av K",
+    "ae J K 2 bridge",
+    "ae J K",
+    "re J K",
+    "rv K",
+    "rv X",
+    "save /tmp/graphs-report-roundtrip.txt",
+    "load /tmp/graphs-report-roundtrip.txt",
+    "print"
+  ],
+  "columns": 74,
+  "rows": 32,
+  "parent_pid": 35076,
+  "driver_pid": 35077,
+  "ghostty_pid": 35057,
+  "terminal_output": "graph $ ./target/debug/graph data/undirected_unweighted.txt\nLoaded graph from file 'data/undirected_unweighted.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> av K\nVertex 'K' added.\n> ae J K 2 bridge\nEdge 'J' -> 'K' added.\n> ae J K\nError: edge 'J' -> 'K' already exists\n> re J K\nEdge 'J' -> 'K' removed.\n> rv K\nVertex 'K' removed.\n> rv X\nError: vertex 'X' not found\n> save /tmp/graphs-report-roundtrip.txt\nGraph saved to '/tmp/graphs-report-roundtrip.txt' (reloadable format).\n> load /tmp/graphs-report-roundtrip.txt\nGraph loaded from '/tmp/graphs-report-roundtrip.txt'.\n> print\nGraph (undirected), vertices: 10, edges: 10\n  A -> B, C, H\n  B -> A, D\n  C -> A, D\n  D -> B, C, E\n  E -> D, E [label = loop], F\n  F -> E, G\n  G -> F, H\n  H -> A, G\n  I: (isolated)\n  J: (isolated)\n> ",
+  "window": {
+    "bounds": {
+      "Height": 535,
+      "Width": 602,
+      "X": -977,
+      "Y": -738
+    },
+    "id": 47352,
+    "name": "graph",
+    "pid": 35057
+  },
+  "window_rows": 33
+}

@@ -1,0 +1,27 @@
+{
+  "case": "07-mst",
+  "data": "mst_exapmle.txt",
+  "commands": [
+    "mst",
+    "load data/undirected_weighted.txt",
+    "mst"
+  ],
+  "columns": 74,
+  "rows": 17,
+  "parent_pid": 35498,
+  "driver_pid": 35499,
+  "ghostty_pid": 35497,
+  "terminal_output": "graph $ ./target/debug/graph data/mst_exapmle.txt\nLoaded graph from file 'data/mst_exapmle.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> mst\nMinimum spanning tree: 7 edge(s), total weight 13.2\n  A - C [weight=1.5]\n  B - C [weight=2]\n  C - D [weight=3]\n  D - E [weight=1]\n  D - F [weight=2.5]\n  F - G [weight=1.2]\n  G - H [weight=2]\n> load data/undirected_weighted.txt\nGraph loaded from 'data/undirected_weighted.txt'.\n> mst\nError: invalid operation: graph is not connected: no edge reaches the rest of the graph from the tree built so far (started at 'A')\n> ",
+  "window": {
+    "bounds": {
+      "Height": 331,
+      "Width": 608,
+      "X": -980,
+      "Y": -741
+    },
+    "id": 47428,
+    "name": "graph",
+    "pid": 35497
+  },
+  "window_rows": 19
+}

@@ -1,0 +1,17 @@
+$ cargo run -- data/mst_exapmle.txt
+Loaded graph from file 'data/mst_exapmle.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> mst
+Minimum spanning tree: 7 edge(s), total weight 13.2
+  A - C [weight=1.5]
+  B - C [weight=2]
+  C - D [weight=3]
+  D - E [weight=1]
+  D - F [weight=2.5]
+  F - G [weight=1.2]
+  G - H [weight=2]
+> load data/undirected_weighted.txt
+Graph loaded from 'data/undirected_weighted.txt'.
+> mst
+Error: invalid operation: graph is not connected: no edge reaches the rest of the graph from the tree built so far (started at 'A')
+> exit

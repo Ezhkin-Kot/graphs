@@ -1,0 +1,8 @@
+$ cargo run -- data/n_periphery_negative_cycle.txt
+Loaded graph from file 'data/n_periphery_negative_cycle.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> np H 2
+2-periphery of 'H': D, F, G
+> np H 5
+5-periphery of 'H': F, G
+> exit

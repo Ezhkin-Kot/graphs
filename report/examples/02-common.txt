@@ -1,0 +1,10 @@
+$ cargo run -- data/undirected_unweighted.txt
+Loaded graph from file 'data/undirected_unweighted.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> cn B C
+Vertices 'B' and 'C' have 2 common neighbor(s): A, D
+> cn A I
+Vertices 'A' and 'I' have no common neighbor.
+> cn A X
+Error: vertex 'X' not found
+> exit

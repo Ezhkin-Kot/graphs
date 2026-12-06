@@ -1,0 +1,27 @@
+{
+  "case": "09-bellman",
+  "data": "bellman_ford.txt",
+  "commands": [
+    "bf A B G",
+    "bf G G A",
+    "bf G G G"
+  ],
+  "columns": 74,
+  "rows": 17,
+  "parent_pid": 35643,
+  "driver_pid": 35645,
+  "ghostty_pid": 35642,
+  "terminal_output": "graph $ ./target/debug/graph data/bellman_ford.txt\nLoaded graph from file 'data/bellman_ford.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> bf A B G\nShortest path from 'A' to 'G': A -> C -> D -> E -> F -> G\nTotal weight: 6\nShortest path from 'B' to 'G': B -> D -> E -> F -> G\nTotal weight: 5\n> bf G G A\nNo path from 'G' to 'A'.\nNo path from 'G' to 'A'.\n> bf G G G\nShortest path from 'G' to 'G': G\nTotal weight: 0\nShortest path from 'G' to 'G': G\nTotal weight: 0\n> ",
+  "window": {
+    "bounds": {
+      "Height": 314,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47452,
+    "name": "graph",
+    "pid": 35642
+  },
+  "window_rows": 18
+}

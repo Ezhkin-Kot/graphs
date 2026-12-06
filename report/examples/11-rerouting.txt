@@ -1,0 +1,6 @@
+$ cargo run -- data/max_flow_rerouting.txt
+Loaded graph from file 'data/max_flow_rerouting.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> mf s t
+Maximum flow from 's' to 't': 2
+> exit

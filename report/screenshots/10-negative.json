@@ -1,0 +1,26 @@
+{
+  "case": "10-negative",
+  "data": "n_periphery_negative_cycle.txt",
+  "commands": [
+    "np H 2",
+    "np H 5"
+  ],
+  "columns": 74,
+  "rows": 8,
+  "parent_pid": 35786,
+  "driver_pid": 35787,
+  "ghostty_pid": 35785,
+  "terminal_output": "graph $ ./target/debug/graph data/n_periphery_negative_cycle.txt\nLoaded graph from file 'data/n_periphery_negative_cycle.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> np H 2\n2-periphery of 'H': D, F, G\n> np H 5\n5-periphery of 'H': F, G\n> ",
+  "window": {
+    "bounds": {
+      "Height": 179,
+      "Width": 606,
+      "X": -979,
+      "Y": -740
+    },
+    "id": 47476,
+    "name": "graph",
+    "pid": 35785
+  },
+  "window_rows": 9
+}

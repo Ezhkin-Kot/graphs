@@ -1,0 +1,6 @@
+$ cargo run -- data/with_leaves.txt
+Loaded graph from file 'data/with_leaves.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> leaves
+Leaf vertices (degree 1): A, C, E, G
+> exit

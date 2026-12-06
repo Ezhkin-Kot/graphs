@@ -1,0 +1,12 @@
+$ cargo run -- data/shortest_path_example.txt
+Loaded graph from file 'data/shortest_path_example.txt'.
+Adjacency list CLI. Type 'help' for the list of commands.
+> sp-bfs A D
+Shortest path from 'A' to 'D' has 2 arc(s).
+> sp-bfs D A
+Vertex 'A' is unreachable from 'D'.
+> sp-bfs A A
+Shortest path from 'A' to 'A' has 0 arc(s).
+> sp-bfs A G
+Vertex 'G' is unreachable from 'A'.
+> exit

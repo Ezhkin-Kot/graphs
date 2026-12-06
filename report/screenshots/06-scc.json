@@ -1,0 +1,25 @@
+{
+  "case": "06-scc",
+  "data": "scc_example.txt",
+  "commands": [
+    "scc"
+  ],
+  "columns": 74,
+  "rows": 9,
+  "parent_pid": 35426,
+  "driver_pid": 35427,
+  "ghostty_pid": 35425,
+  "terminal_output": "graph $ ./target/debug/graph data/scc_example.txt\nLoaded graph from file 'data/scc_example.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> scc\nStrongly connected components: 3\n  A, B, C\n  D, E, F\n  G, H\n> ",
+  "window": {
+    "bounds": {
+      "Height": 194,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47416,
+    "name": "graph",
+    "pid": 35425
+  },
+  "window_rows": 10
+}

@@ -1,0 +1,26 @@
+{
+  "case": "11-fractional",
+  "data": "max_flow_fractional.txt",
+  "commands": [
+    "mf s t",
+    "mf s z"
+  ],
+  "columns": 74,
+  "rows": 8,
+  "parent_pid": 36003,
+  "driver_pid": 36005,
+  "ghostty_pid": 36002,
+  "terminal_output": "graph $ ./target/debug/graph data/max_flow_fractional.txt\nLoaded graph from file 'data/max_flow_fractional.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> mf s t\nMaximum flow from 's' to 't': 0.30000000000000004\n> mf s z\nMaximum flow from 's' to 'z': 0\n> ",
+  "window": {
+    "bounds": {
+      "Height": 179,
+      "Width": 608,
+      "X": -980,
+      "Y": -740
+    },
+    "id": 47512,
+    "name": "graph",
+    "pid": 36002
+  },
+  "window_rows": 9
+}

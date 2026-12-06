@@ -1,0 +1,25 @@
+{
+  "case": "03-leaves",
+  "data": "with_leaves.txt",
+  "commands": [
+    "leaves"
+  ],
+  "columns": 74,
+  "rows": 6,
+  "parent_pid": 35206,
+  "driver_pid": 35208,
+  "ghostty_pid": 35205,
+  "terminal_output": "graph $ ./target/debug/graph data/with_leaves.txt\nLoaded graph from file 'data/with_leaves.txt'.\nAdjacency list CLI. Type 'help' for the list of commands.\n> leaves\nLeaf vertices (degree 1): A, C, E, G\n> ",
+  "window": {
+    "bounds": {
+      "Height": 162,
+      "Width": 598,
+      "X": -975,
+      "Y": -739
+    },
+    "id": 47380,
+    "name": "",
+    "pid": 35205
+  },
+  "window_rows": 8
+}
