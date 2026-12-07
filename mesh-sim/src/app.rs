@@ -46,7 +46,6 @@ pub struct MeshApp {
     destination: usize,
     selected: Option<Selection>,
     selected_message: Option<usize>,
-    text: String,
     path: String,
     notice: String,
     file_action: Option<FileAction>,
@@ -97,7 +96,6 @@ impl MeshApp {
             destination: 9,
             selected: None,
             selected_message: None,
-            text: "Привет из mesh-сети!".into(),
             path: "topology.json".into(),
             notice: String::new(),
             file_action: None,
@@ -200,7 +198,7 @@ impl MeshApp {
         self.edited();
     }
     fn send(&mut self, a: usize, b: usize) {
-        match self.sim.send(a, b, self.text.clone()) {
+        match self.sim.send(a, b, "Пакет".into()) {
             Ok(id) => {
                 self.selected_message = Some(id);
                 self.notice = format!("Сообщение #{id} создано");
@@ -277,8 +275,9 @@ impl MeshApp {
             .frame(egui::Frame::new().fill(Color32::WHITE).inner_margin(12))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Mesh").size(23.).strong());
-                    ui.label(RichText::new("Симулятор радиосети").color(MUTED));
+                    ui.spacing_mut().interact_size.y = 30.;
+                    ui.set_min_height(30.);
+                    ui.label(RichText::new("mesh-sim").size(23.).strong());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.label(
                             RichText::new(format!("{:.2} с", self.sim.now as f64 / 1000.))
@@ -396,13 +395,6 @@ impl MeshApp {
             }
         }
         ui.add_space(3.);
-        ui.add(
-            egui::TextEdit::multiline(&mut self.text)
-                .id(egui::Id::new("message-text"))
-                .desired_rows(2)
-                .desired_width(f32::INFINITY)
-                .char_limit(220),
-        );
         let can_send = self.sim.scenario.nodes.len() >= 2 && self.source != self.destination;
         ui.horizontal(|ui| {
             if ui
@@ -415,7 +407,10 @@ impl MeshApp {
                 self.send(self.source, self.destination);
             }
             if ui
-                .add_enabled(can_send, egui::Button::new("Залп из 5 узлов"))
+                .add_enabled(can_send, egui::Button::new("Групповая отправка"))
+                .on_hover_text(
+                    "Одновременная отправка выбранному получателю от первых пяти доступных узлов",
+                )
                 .clicked()
             {
                 let sources: Vec<_> = self
@@ -435,9 +430,6 @@ impl MeshApp {
         });
         if !can_send {
             muted(ui, "Для отправки нужны два разных узла.");
-        }
-        if self.text.len() > 220 {
-            ui.colored_label(RED, "Превышено 220 байт UTF-8");
         }
         ui.add_space(14.);
         ui.separator();
@@ -1385,7 +1377,7 @@ mod tests {
         assert_eq!(app.sim.messages.len(), 1);
     }
     #[test]
-    fn space_pauses_arrow_steps_and_text_input_does_not_pause() {
+    fn space_pauses_and_arrow_steps() {
         let ctx = egui::Context::default();
         let mut app = MeshApp::new(&ctx);
         app.send(0, 9);
@@ -1395,16 +1387,6 @@ mod tests {
         assert_eq!(app.sim.now, 0);
         frame(&ctx, &mut app, size, vec![key(egui::Key::ArrowRight)]);
         assert_eq!(app.sim.active.len(), 1);
-        frame(&ctx, &mut app, size, vec![]);
-        app.running = true;
-        ctx.memory_mut(|m| m.request_focus(egui::Id::new("message-text")));
-        frame(
-            &ctx,
-            &mut app,
-            size,
-            vec![key(egui::Key::Space), egui::Event::Text(" ".into())],
-        );
-        assert!(app.running);
     }
     #[test]
     fn pointer_tools_add_move_and_draw_on_the_map() {

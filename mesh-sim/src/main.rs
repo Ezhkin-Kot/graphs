@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             viewport: eframe::egui::ViewportBuilder::default()
                 .with_inner_size([1440., 960.])
                 .with_min_inner_size([1120., 760.])
-                .with_title("Mesh — симулятор радиосети"),
+                .with_title("mesh-sim"),
             ..Default::default()
         };
         eframe::run_native(
