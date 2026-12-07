@@ -11,8 +11,10 @@
       group: "351",
       sex: "male",
     ),
-    // Заполнить должность и ФИО преподавателя перед сдачей.
-    inspector: (degree: [], name: []),
+    inspector: (
+      degree: [старший преподаватель],
+      name: [М. С. Портенко]
+    ),
   ),
   settings: (
     title_page: (enabled: true),
@@ -20,7 +22,6 @@
   ),
 )
 
-// Компактные листинги с сохранением языка подсветки и переносом длинных строк.
 #show raw.where(block: true): it => {
   set text(size: 9pt, font: "DejaVu Sans Mono")
   show raw.where(block: false): set text(size: 9pt)
@@ -46,7 +47,6 @@
 #set table(inset: 5pt, stroke: 0.5pt + luma(65%))
 #show math.equation.where(block: false): it => box(it)
 
-// Номера заданий уже включены в их названия.
 #set heading(numbering: none)
 
 = Задание 1. Минимальные требования для класса Граф
@@ -354,7 +354,6 @@ G изолирована.
 == Пример
 
 #input-file("mst_exapmle.txt")
-// Имя mst_exapmle.txt сохранено в соответствии с исходным проектом.
 #graph-view("mst_exapmle.txt", [Исходный граф и рёбра минимального каркаса (зелёные)],
   positions: (A:(0,1), B:(1,0), C:(1,2), D:(2.4,0.5), E:(2.4,1.8), F:(3.8,1), G:(4.4,2.4), H:(5.5,1.8)),
   bends: ("A-D": -20deg, "C-F": -40deg, "E-G": -18deg, "F-H": 20deg),
