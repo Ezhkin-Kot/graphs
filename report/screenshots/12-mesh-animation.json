@@ -1,0 +1,13 @@
+{
+  "active_transmissions": 2,
+  "destination": "N10",
+  "nodes": 17,
+  "protocol": "Managed",
+  "receivers_in_flight": 10,
+  "scenario": "/Users/ezhkinkot/Projects/csit/graphs/mesh-sim/scenarios/test1.json",
+  "source": "N01",
+  "source_ui": "mesh-sim/src/app.rs",
+  "time_ms": 7900,
+  "transmissions": 9,
+  "zones": 4
+}

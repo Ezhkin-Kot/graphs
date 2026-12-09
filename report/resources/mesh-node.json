@@ -1,0 +1,11 @@
+{
+  "name": "N11",
+  "pos": [
+    227.0,
+    147.6525
+  ],
+  "enabled": true,
+  "relay": true,
+  "tx_power_dbm": 22.0,
+  "height_m": 20.0
+}

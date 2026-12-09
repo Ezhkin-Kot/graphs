@@ -90,6 +90,8 @@
   "11-flow",
   "11-rerouting",
   "11-fractional",
+  "12-mesh-overview",
+  "12-mesh-animation",
 )
 
 // Если PNG ещё не добавлен, документ компилируется с подписанной заготовкой.
